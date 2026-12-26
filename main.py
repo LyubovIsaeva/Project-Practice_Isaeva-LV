@@ -4,13 +4,12 @@ import matplotlib.pyplot as plt
 from ultralytics import YOLO
 
 # Константы и настройки проекта
-MODEL_NAME = "runs/detect/runs_trash/finetune/weights/best.pt"  # Предобученная модель YOLOv8 (легкая и быстрая версия)
-INPUT_IMAGE = "data/test_waste.jpg"
+MODEL_NAME = "weights/best.pt"  # Предобученная модель YOLOv8
+INPUT_IMAGE = "data/test_waste.jpg" # Анализируемое изображение
 OUTPUT_DIR = "output"
 CRITICAL_THRESHOLD = 3     # Порог объектов для отправки тревожного оповещения
 
-# Словарь соответствия классов COCO и типов долгоразлагаемых отходов
-# В стандартном датасете COCO: 39 - bottle (бутылка), 41 - cup (стаканчик), 24 - backpack/сумка и т.д.
+# Словарь категорий отходов
 TARGET_WASTE_CLASSES = {
     "Aluminium foil": {"name_ru": "Фольга"},
     "Bottle cap": {"name_ru": "Крышка бутылки"},
@@ -32,17 +31,13 @@ TARGET_WASTE_CLASSES = {
     "Unlabeled litter": {"name_ru": "Неуточнённый мусор"}
 }
 
+# Создаем необходимые директории для работы проекта, если их нет
 def setup_directories():
-    """Создает необходимые директории для работы проекта, если их нет."""
     os.makedirs("data", exist_ok=True)
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-
+# Выполняем детекцию отходов на изображении, выводим статистику найденных объектов и аннотированное изображение
 def analyze_image(image_path: str, model: YOLO):
-    """
-    Выполняет детекцию отходов на изображении с помощью предобученной модели YOLO.
-    Возвращает статистику найденных объектов и аннотированное изображение.
-    """
     if not os.path.exists(image_path):
         raise FileNotFoundError(f"Изображение не найдено по пути: {image_path}. "
                                 f"Пожалуйста, добавьте фото в папку data/.")
@@ -86,12 +81,8 @@ def analyze_image(image_path: str, model: YOLO):
     
     return waste_stats, total_detected, output_img_path
 
-
+# Строим и сохраняем диаграмму распределения найденных типов отходов
 def visualize_analytics(waste_stats: dict):
-    """
-    Строит и сохраняет диаграмму распределения найденных типов отходов
-    для упрощения принятия решений экологами.
-    """
     # Фильтруем только те категории, которые были найдены (> 0)
     filtered_stats = {k: v for k, v in waste_stats.items() if v > 0}
     
@@ -120,11 +111,8 @@ def visualize_analytics(waste_stats: dict):
     plt.close()
     print(f"[INFO] График аналитики сохранен: {chart_path}")
 
-
+# Автоматизированная система оповещения о критических уровнях загрязнения
 def check_and_alert(total_detected: int, waste_stats: dict):
-    """
-    Автоматизированная система оповещения о критических уровнях загрязнения.
-    """
     print("\n" + "="*50)
     print("ОТЧЕТ ЭКОЛОГИЧЕСКОГО МОНИТОРИНГА")
     print("="*50)
@@ -135,16 +123,15 @@ def check_and_alert(total_detected: int, waste_stats: dict):
     print("="*50)
 
     if total_detected >= CRITICAL_THRESHOLD:
-        # Имитация отправки критического уведомления (в продакшене — вызов Telegram Bot API / SMTP)
+        # Имитация отправки критического уведомления (в продакшене можно сделать вызов Telegram Bot API)
         print("\n[ALERT! КРИТИЧЕСКОЕ СОБЫТИЕ]")
         print(f"Обнаружено скопление мусора ({total_detected} ед. при пороге {CRITICAL_THRESHOLD}).")
         print("Уведомление автоматически сформировано для передачи в службу экологического надзора!")
     else:
         print("\n[OK] Уровень загрязнения в пределах нормы. Экстренное реагирование не требуется.")
 
-
+# Главная точка входа в приложение
 def main():
-    """Главная точка входа в приложение."""
     print("[START] Запуск системы мониторинга отходов EcoTrash Monitor...")
     setup_directories()
 
