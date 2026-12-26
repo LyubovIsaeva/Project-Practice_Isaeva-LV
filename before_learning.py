@@ -109,7 +109,7 @@ def check_and_alert(total_detected: int, waste_stats: dict):
     print("="*50)
 
     if total_detected >= CRITICAL_THRESHOLD:
-        # Имитация отправки критического уведомления (в продакшене — вызов Telegram Bot API / SMTP)
+        # Имитация отправки критического уведомления (в продакшене можно сделать вызов Telegram Bot API)
         print("\n[ALERT! КРИТИЧЕСКОЕ СОБЫТИЕ]")
         print(f"Обнаружено скопление трудноразлагаемого мусора ({total_detected} ед. при пороге {CRITICAL_THRESHOLD}).")
         print("Уведомление автоматически сформировано для передачи в службу экологического надзора!")
